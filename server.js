@@ -1,5 +1,12 @@
 const { default: makeWASocket, useMultiFileAuthState } = require("@whiskeysockets/baileys");
 const pino = require("pino");
+const http = require("http");
+
+// 1. ADD THIS: This tells Render the server is alive
+http.createServer((req, res) => {
+  res.writeHead(200);
+  res.end("Engine is Running");
+}).listen(process.env.PORT || 3000);
 
 async function startSystem() {
     const { state, saveCreds } = await useMultiFileAuthState('auth_session');
@@ -10,7 +17,7 @@ async function startSystem() {
         browser: ["Ubuntu", "Chrome", "20.0.04"]
     });
 
-    // THIS IS YOUR MANUAL TRIGGER
+    // 2. DELAYED REQUEST: Wait 20 seconds for stable connection
     setTimeout(async () => {
         try {
             console.log("------------------------------------");
@@ -20,10 +27,9 @@ async function startSystem() {
             console.log(`>>>> ${code} <<<<\n`);
             console.log("------------------------------------");
         } catch (err) {
-            console.log("❌ Failed. Retrying in 10 seconds...");
-            setTimeout(startSystem, 10000);
+            console.log("❌ Connection busy. Retrying...");
         }
-    }, 10000); // 10 second delay to ensure Render is fully ready
+    }, 20000); 
 
     sock.ev.on('creds.update', saveCreds);
 }
